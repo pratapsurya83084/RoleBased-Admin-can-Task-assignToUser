@@ -8,7 +8,7 @@ const route = express.Router();
 
 
 route.post("/create-task/:id",AuthMiddleware,createTask);
-route.post("/get-user-task",AuthMiddleware,getUserSpecificTask);
+route.get("/get-user-task",AuthMiddleware,getUserSpecificTask);
 
 
 export const TaskRouter = route;

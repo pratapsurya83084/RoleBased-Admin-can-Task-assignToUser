@@ -1,0 +1,30 @@
+Command	                           Meaning
+
+docker run               	    Create and run container
+-d	                            Run in background
+--name redis-server      	    Container name
+-p 6379:6379	                Map Redis port
+redis	                        Redis Docker image
+
+
+1.install docker desktop first. 
+
+If you already created a container named redis-server, use:
+command -> docker start redis-server
+
+
+Step 2: Verify Redis is running
+Execute:
+command->  docker ps
+
+
+
+You should see a container named redis-server with port mapping similar to:
+0.0.0.0:6379->6379/tcp
+
+Now test Redis:
+command-> docker exec -it redis-server redis-cli ping
+
+
+Expected output
+PONG in Terminal

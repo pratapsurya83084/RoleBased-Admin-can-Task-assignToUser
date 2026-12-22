@@ -1,4 +1,7 @@
 import { TaskModel } from "../models/TaskModel.js";
+// import {redisClient} from '../index.js';
+import { createClient } from "redis";
+
 
 export const createTask = async (req, res) => {
     // assign task to specific user
@@ -44,33 +47,61 @@ export const createTask = async (req, res) => {
     }
 };
 
+export const redisClient = new createClient();
+await redisClient.connect();
 
 
-export const getUserSpecificTask = async (req,res)=>{
+export const getUserSpecificTask = async (req, res) => {
+    const userId = req.user.id;
     try {
-        
-        const userId = req.user.id;
-// console.log(userId)
-        const TaskWithUser = await TaskModel.find({assignTo:userId}).populate("assignTo")
-        //findById(userId)
-        // .populate("assignTo");
 
-        if (!TaskWithUser) {
-            return res.status(400).json({
-                message:"Task Not Found",
-                success:false,
-                
-            })
+        const redisKey = `tasks:${userId}`;    
+        const getData = await redisClient.get(redisKey);
+
+        if (getData) {
+
+            // console.log("Redis cache data");
+
+            return res.status(200).json({
+                message: "Your Task",
+                success: true,
+                TaskWithUser: JSON.parse(getData),
+            });
+        }
+        const TaskWithUser = await TaskModel.find({
+            assignTo: userId,
+        }).populate("assignTo");
+
+        if (TaskWithUser.length === 0) {
+            return res.status(404).json({
+                message: "Task Not Found",
+                success: false,
+            });
         }
 
+        // Set data in Redis
+        await redisClient.set(
+            redisKey,
+            JSON.stringify(TaskWithUser),
+            { EX: 3600 }
+        );
+
         return res.status(200).json({
-               message:"Your Task",
-                success:true,
-                TaskWithUser
-        })
+            message: "Your Task",
+            success: true,
+            TaskWithUser,
+        });
 
     } catch (error) {
-        console.log("error while retrieving user specific Task :",error);
-        return;
+
+        console.log(
+            "Error while retrieving user specific Task:",
+            error
+        );
+
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false,
+        });
     }
-}
+};

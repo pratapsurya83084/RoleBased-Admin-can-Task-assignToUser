@@ -87,7 +87,7 @@ export const UserLogin = async (req, res) => {
         const token = jwt.sign(
             { role: checkUser.role, id: checkUser._id },
             secretkey,
-            { expiresIn: "20min" },
+            { expiresIn: "24hr" },
         );
 
         if (passIsmatch && checkUser.role == role) {
